@@ -15,10 +15,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $recaptcha_response = $_POST['g-recaptcha-response'];
     $recaptcha_url = "https://www.google.com/recaptcha/api/siteverify?secret=$recaptcha_secret&response=$recaptcha_response";
 
-    $recaptcha_verify = file_get_contents($recaptcha_url);
-    $recaptcha_data = json_decode($recaptcha_verify);
+    // file_get_contents() fails on XAMPP when PHP cannot open HTTPS URLs,
+    // so verify through cURL instead and handle a failed request gracefully.
+    $ch = curl_init($recaptcha_url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+    $recaptcha_verify = curl_exec($ch);
+    curl_close($ch);
+    $recaptcha_data = $recaptcha_verify ? json_decode($recaptcha_verify) : null;
 
-    if (!$recaptcha_data->success) {
+    if (!$recaptcha_data) {
+        $error_message = "Could not reach the CAPTCHA server. Please try again.";
+    } elseif (!$recaptcha_data->success) {
         $error_message = "CAPTCHA verification failed.";
     } elseif (strpos($username, '@') === false) {
         $error_message = "Username must contain an '@' symbol.";
