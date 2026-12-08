@@ -1,26 +1,41 @@
 <?php
-include 'db.php';
+include 'auth.php';
+require_role(ROLE_ADMIN, ROLE_STOCK_MANAGER);
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Cache-Control: post-check=0, pre-check=0", false);
+header("Pragma: no-cache");
 
 if (isset($_POST['delete'])) {
-    $id = $_POST['id'];
-    $conn->query("UPDATE archive SET status = 'deleted' WHERE id = $id");
+    $id = intval($_POST['id']);
+    $stmt = $conn->prepare("UPDATE archive SET status = 'deleted' WHERE id = ?");
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
+    $stmt->close();
 }
 
 if (isset($_POST['restore'])) {
-    $id = $_POST['id'];
-    $item = $conn->query("SELECT * FROM archive WHERE id = $id")->fetch_assoc();
+    $id = intval($_POST['id']);
+    $stmt = $conn->prepare("SELECT * FROM archive WHERE id = ?");
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
+    $item = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
 
     if ($item) {
         $stmt = $conn->prepare("INSERT INTO inventory (item_name, item_type, quantity, price, image_path) VALUES (?, ?, ?, ?, ?)");
         $stmt->bind_param("ssids", $item['item_name'], $item['item_type'], $item['quantity'], $item['price'], $item['image_path']);
         $stmt->execute();
+        $stmt->close();
 
-        $conn->query("DELETE FROM archive WHERE id = $id");
+        $stmt = $conn->prepare("DELETE FROM archive WHERE id = ?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $stmt->close();
     }
 }
 
 $result = $conn->query("SELECT * FROM archive WHERE status != 'deleted' ORDER BY archived_at DESC");
-
+$active_nav = 'archive';
 ?>
 
 <!DOCTYPE html>
@@ -33,19 +48,15 @@ $result = $conn->query("SELECT * FROM archive WHERE status != 'deleted' ORDER BY
 </head>
 <body>
 <div class="layout">
-    <aside class="sidebar">
-        <div class="sidebar-logo"><img src="uploads/kapoy.jpg" alt="Logo"></div>
-        <nav>
-            <a href="admin.php">Inventory</a>
-            <a href="archive.php" class="active">Archive</a>
-            <a href="log_history.php">User Log</a>
-        </nav>
-    </aside>
+    <?php include 'sidebar.php'; ?>
 
     <div class="main">
         <header class="topbar">
             <h1>Archived Items</h1>
-            <a href="logout.php" class="btn btn-danger btn-sm">Logout</a>
+            <div class="topbar-user">
+                <span class="user-chip"><?= htmlspecialchars(current_username()) ?> <span class="badge badge-role"><?= role_label(current_role()) ?></span></span>
+                <a href="logout.php" class="btn btn-danger btn-sm">Logout</a>
+            </div>
         </header>
 
         <main class="content">
@@ -86,14 +97,16 @@ $result = $conn->query("SELECT * FROM archive WHERE status != 'deleted' ORDER BY
                                         ?>
                                     </td>
                                     <td>
-                                        <form method="POST" action="" style="display: inline-block;">
-                                            <input type="hidden" name="id" value="<?= $row['id'] ?>">
-                                            <button type="submit" name="restore" class="btn btn-info btn-sm">Restore</button>
-                                        </form>
-                                        <form method="POST" action="" style="display: inline-block;">
-                                            <input type="hidden" name="id" value="<?= $row['id'] ?>">
-                                            <button type="submit" name="delete" class="btn btn-danger btn-sm">Delete</button>
-                                        </form>
+                                        <div class="action-row">
+                                            <form method="POST" action="">
+                                                <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                                                <button type="submit" name="restore" class="btn btn-info btn-sm">Restore</button>
+                                            </form>
+                                            <form method="POST" action="" onsubmit="return confirm('Delete this archived item?');">
+                                                <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                                                <button type="submit" name="delete" class="btn btn-danger btn-sm">Delete</button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             <?php endwhile; ?>

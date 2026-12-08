@@ -1,14 +1,9 @@
 <?php
-include 'db.php';
-session_start();
+include 'auth.php';
+require_role(ROLE_ADMIN);
 header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Cache-Control: post-check=0, pre-check=0", false);
 header("Pragma: no-cache");
-
-if (!isset($_SESSION['username'])) {
-    header("Location: index.php");
-    exit;
-}
 
 $upload_dir = 'uploads/';
 if (!file_exists($upload_dir)) {
@@ -53,7 +48,7 @@ if (isset($_POST['add'])) {
 }
 
 if (isset($_POST['update'])) {
-    $id = $_POST['id'];
+    $id = intval($_POST['id']);
     $quantity = isset($_POST['quantity']) && $_POST['quantity'] !== '' ? intval($_POST['quantity']) : null;
     $price = isset($_POST['price']) && $_POST['price'] !== '' ? floatval($_POST['price']) : null;
 
@@ -99,20 +94,26 @@ if (isset($_POST['update'])) {
 }
 
 if (isset($_POST['delete'])) {
-    $id = $_POST['id'];
-    $result = $conn->query("SELECT image_path FROM inventory WHERE id='$id'");
-    $row = $result->fetch_assoc();
+    $id = intval($_POST['id']);
+    $stmt = $conn->prepare("SELECT image_path FROM inventory WHERE id = ?");
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
     if (!empty($row['image_path']) && file_exists($row['image_path'])) {
         unlink($row['image_path']);
     }
-    $conn->query("DELETE FROM inventory WHERE id='$id'");
+    $stmt = $conn->prepare("DELETE FROM inventory WHERE id = ?");
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
+    $stmt->close();
     $conn->query("ALTER TABLE inventory AUTO_INCREMENT = 1");
     header('Location: admin.php');
     exit;
 }
 
 if (isset($_POST['archive'])) {
-    $id = $_POST['id'];
+    $id = intval($_POST['id']);
 
     $item = $conn->query("SELECT * FROM inventory WHERE id = $id")->fetch_assoc();
     if ($item) {
@@ -152,6 +153,7 @@ while ($row = $chart_query->fetch_assoc()) {
 $item_types = ['Food', 'Beverage', 'Sanitary', 'Not Edible'];
 $search_value = $_GET['search_query'] ?? '';
 $type_value = $_GET['item_type'] ?? '';
+$active_nav = 'inventory';
 ?>
 
 <!DOCTYPE html>
@@ -165,19 +167,15 @@ $type_value = $_GET['item_type'] ?? '';
 </head>
 <body>
 <div class="layout">
-    <aside class="sidebar">
-        <div class="sidebar-logo"><img src="uploads/kapoy.jpg" alt="Logo"></div>
-        <nav>
-            <a href="admin.php" class="active">Inventory</a>
-            <a href="archive.php">Archive</a>
-            <a href="log_history.php">User Log</a>
-        </nav>
-    </aside>
+    <?php include 'sidebar.php'; ?>
 
     <div class="main">
         <header class="topbar">
             <h1>Admin Dashboard</h1>
-            <a href="logout.php" class="btn btn-danger btn-sm">Logout</a>
+            <div class="topbar-user">
+                <span class="user-chip"><?= htmlspecialchars(current_username()) ?> <span class="badge badge-role"><?= role_label(current_role()) ?></span></span>
+                <a href="logout.php" class="btn btn-danger btn-sm">Logout</a>
+            </div>
         </header>
 
         <main class="content">
@@ -266,7 +264,12 @@ $type_value = $_GET['item_type'] ?? '';
                                     </td>
                                     <td><?= htmlspecialchars($row['item_name']) ?></td>
                                     <td><?= htmlspecialchars($row['item_type']) ?></td>
-                                    <td><?= $row['quantity'] ?></td>
+                                    <td>
+                                        <?= $row['quantity'] ?>
+                                        <?php if ($row['quantity'] <= LOW_STOCK_THRESHOLD): ?>
+                                            <span class="badge badge-low">Low stock</span>
+                                        <?php endif; ?>
+                                    </td>
                                     <td>₱<?= number_format($row['price'], 2) ?></td>
                                     <td>
                                         <form method="POST" action="" class="row-form">
@@ -277,10 +280,17 @@ $type_value = $_GET['item_type'] ?? '';
                                         </form>
                                     </td>
                                     <td>
-                                        <form method="POST" action="">
-                                            <input type="hidden" name="id" value="<?= $row['id'] ?>">
-                                            <button type="submit" name="archive" class="btn btn-outline btn-sm">Archive</button>
-                                        </form>
+                                        <div class="action-row">
+                                            <a href="edit_item.php?id=<?= $row['id'] ?>" class="btn btn-outline btn-sm">Edit</a>
+                                            <form method="POST" action="">
+                                                <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                                                <button type="submit" name="archive" class="btn btn-outline btn-sm">Archive</button>
+                                            </form>
+                                            <form method="POST" action="" onsubmit="return confirm('Delete this item permanently?');">
+                                                <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                                                <button type="submit" name="delete" class="btn btn-danger btn-sm">Delete</button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             <?php endwhile; ?>

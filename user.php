@@ -1,14 +1,9 @@
 <?php
-include 'db.php';
-session_start();
+include 'auth.php';
+require_role(ROLE_USER);
 header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Cache-Control: post-check=0, pre-check=0", false);
 header("Pragma: no-cache");
-
-if (!isset($_SESSION['username'])) {
-    header("Location: index.php");
-    exit;
-}
 
 $upload_dir = 'uploads/';
 if (!file_exists($upload_dir)) {
@@ -18,8 +13,8 @@ if (!file_exists($upload_dir)) {
 if (isset($_POST['add'])) {
     $item_name = $_POST['item_name'];
     $item_type = $_POST['item_type'];
-    $quantity = $_POST['quantity'];
-    $price = $_POST['price'];
+    $quantity = intval($_POST['quantity']);
+    $price = floatval($_POST['price']);
 
     if ($quantity < 0 || $price < 0) {
         echo "<script>alert('Quantity and Price cannot be negative.'); window.location='user.php';</script>";
@@ -44,8 +39,10 @@ if (isset($_POST['add'])) {
         }
     }
 
-    $sql = "INSERT INTO inventory (item_name, item_type, quantity, price, image_path) VALUES ('$item_name', '$item_type', '$quantity', '$price', '$image_path')";
-    $conn->query($sql);
+    $stmt = $conn->prepare("INSERT INTO inventory (item_name, item_type, quantity, price, image_path) VALUES (?, ?, ?, ?, ?)");
+    $stmt->bind_param("ssids", $item_name, $item_type, $quantity, $price, $image_path);
+    $stmt->execute();
+    $stmt->close();
     header('Location: user.php');
     exit;
 }
@@ -71,6 +68,7 @@ $result = $conn->query($sql);
 $item_types = ['Food', 'Beverage', 'Sanitary', 'Not Edible'];
 $search_value = $_GET['search'] ?? '';
 $type_value = $_GET['type'] ?? '';
+$active_nav = 'inventory';
 ?>
 
 <!DOCTYPE html>
@@ -83,17 +81,15 @@ $type_value = $_GET['type'] ?? '';
 </head>
 <body>
 <div class="layout">
-    <aside class="sidebar">
-        <div class="sidebar-logo"><img src="uploads/inv.png" alt="Logo"></div>
-        <nav>
-            <a href="user.php" class="active">Inventory</a>
-        </nav>
-    </aside>
+    <?php include 'sidebar.php'; ?>
 
     <div class="main">
         <header class="topbar">
             <h1>User Dashboard</h1>
-            <a href="logout.php" class="btn btn-danger btn-sm">Logout</a>
+            <div class="topbar-user">
+                <span class="user-chip"><?= htmlspecialchars(current_username()) ?> <span class="badge badge-role"><?= role_label(current_role()) ?></span></span>
+                <a href="logout.php" class="btn btn-danger btn-sm">Logout</a>
+            </div>
         </header>
 
         <main class="content">
@@ -170,7 +166,12 @@ $type_value = $_GET['type'] ?? '';
                                     </td>
                                     <td><?= htmlspecialchars($row['item_name']) ?></td>
                                     <td><?= htmlspecialchars($row['item_type']) ?></td>
-                                    <td><?= $row['quantity'] ?></td>
+                                    <td>
+                                        <?= $row['quantity'] ?>
+                                        <?php if ($row['quantity'] <= LOW_STOCK_THRESHOLD): ?>
+                                            <span class="badge badge-low">Low stock</span>
+                                        <?php endif; ?>
+                                    </td>
                                     <td>₱<?= number_format($row['price'], 2) ?></td>
                                 </tr>
                             <?php endwhile; ?>

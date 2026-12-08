@@ -39,6 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $stmt->bind_param("sssss", $username, $password, $gender, $bday, $default_role);
 
             if ($stmt->execute()) {
+                $_SESSION['user_id'] = $stmt->insert_id;
                 $_SESSION['username'] = $username;
 
                 $logStmt = $conn->prepare("INSERT INTO user_activity (username, activity_type, activity_time) VALUES (?, 'Registered', NOW())");
@@ -79,6 +80,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 </head>
 <body class="auth">
     <div class="auth-card">
+        <div class="auth-brand">
+            <div class="auth-mark">IN</div>
+            <div class="auth-name">INOFST</div>
+            <div class="auth-sub">Inventory of Stacks</div>
+        </div>
         <h1>Register</h1>
         <form method="POST">
             <div class="field">

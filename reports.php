@@ -1,11 +1,12 @@
 <?php
+include 'auth.php';
+require_role(ROLE_ADMIN, ROLE_STOCK_MANAGER);
+
 require 'vendor/autoload.php'; // loads PhpSpreadsheet
 
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
-
-include 'db.php';
 
 $spreadsheet = new Spreadsheet();
 $sheet = $spreadsheet->getActiveSheet();

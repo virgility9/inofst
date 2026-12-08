@@ -30,19 +30,24 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             exit;
         }
 
-        $new_password = password_hash($_POST["password"], PASSWORD_DEFAULT);
-        $username = $_SESSION['reset_username'];
-
-        $stmt = $conn->prepare("UPDATE users SET password = ? WHERE username = ?");
-        $stmt->bind_param("ss", $new_password, $username);
-        if ($stmt->execute()) {
-            $success_message = "Your password has been reset successfully.";
-            unset($_SESSION['reset_username']); // Clear session after reset
-            $step = 1;
+        if ($_POST["password"] !== ($_POST["confirm_password"] ?? '')) {
+            $error_message = "Passwords do not match.";
+            $step = 2;
         } else {
-            $error_message = "Error resetting password. Try again.";
+            $new_password = password_hash($_POST["password"], PASSWORD_DEFAULT);
+            $username = $_SESSION['reset_username'];
+
+            $stmt = $conn->prepare("UPDATE users SET password = ? WHERE username = ?");
+            $stmt->bind_param("ss", $new_password, $username);
+            if ($stmt->execute()) {
+                $success_message = "Your password has been reset successfully.";
+                unset($_SESSION['reset_username']); // Clear session after reset
+                $step = 1;
+            } else {
+                $error_message = "Error resetting password. Try again.";
+            }
+            $stmt->close();
         }
-        $stmt->close();
     }
 }
 ?>
@@ -57,6 +62,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 </head>
 <body class="auth">
     <div class="auth-card">
+        <div class="auth-brand">
+            <div class="auth-mark">IN</div>
+            <div class="auth-name">INOFST</div>
+            <div class="auth-sub">Inventory of Stacks</div>
+        </div>
         <h1>Forgot Password</h1>
 
         <?php if ($error_message): ?>
@@ -79,6 +89,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <div class="field">
                     <label for="password">New password</label>
                     <input type="password" name="password" id="password" placeholder="Enter new password" required>
+                </div>
+                <div class="field">
+                    <label for="confirm_password">Confirm new password</label>
+                    <input type="password" name="confirm_password" id="confirm_password" placeholder="Repeat new password" required>
                 </div>
                 <button type="submit" class="btn btn-block">Reset Password</button>
             </form>

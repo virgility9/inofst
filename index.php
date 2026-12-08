@@ -23,7 +23,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
             // Verify the password
             if (password_verify($password, $user['password'])) {
-                // Store username and role in session
+                // Store user id, username and role in session
+                $_SESSION['user_id'] = $user['id'];
                 $_SESSION['username'] = $username;
                 $_SESSION['role'] = $user['role']; // Assuming 'role' column exists in the users table
 
@@ -36,6 +37,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 // Redirect based on user role
                 if ($user['role'] == 'admin') {
                     header('Location: admin.php');
+                } elseif ($user['role'] == 'stock_manager') {
+                    header('Location: stock_manager.php');
                 } else {
                     header('Location: user.php');
                 }
@@ -69,6 +72,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 </head>
 <body class="auth">
     <div class="auth-card">
+        <div class="auth-brand">
+            <div class="auth-mark">IN</div>
+            <div class="auth-name">INOFST</div>
+            <div class="auth-sub">Inventory of Stacks</div>
+        </div>
         <h1>Log In</h1>
         <form method="POST">
             <div class="field">

@@ -1,5 +1,9 @@
 <?php
-include 'db.php';
+include 'auth.php';
+require_role(ROLE_ADMIN);
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Cache-Control: post-check=0, pre-check=0", false);
+header("Pragma: no-cache");
 
 if (isset($_POST['export'])) {
     header("Content-Type: text/csv");
@@ -32,19 +36,15 @@ if (isset($_POST['delete_logs'])) {
 </head>
 <body>
 <div class="layout">
-    <aside class="sidebar">
-        <div class="sidebar-logo"><img src="uploads/kapoy.jpg" alt="Logo"></div>
-        <nav>
-            <a href="admin.php">Inventory</a>
-            <a href="archive.php">Archive</a>
-            <a href="log_history.php" class="active">User Log</a>
-        </nav>
-    </aside>
+    <?php $active_nav = 'logs'; include 'sidebar.php'; ?>
 
     <div class="main">
         <header class="topbar">
             <h1>User Activity Logs</h1>
-            <a href="logout.php" class="btn btn-danger btn-sm">Logout</a>
+            <div class="topbar-user">
+                <span class="user-chip"><?= htmlspecialchars(current_username()) ?> <span class="badge badge-role"><?= role_label(current_role()) ?></span></span>
+                <a href="logout.php" class="btn btn-danger btn-sm">Logout</a>
+            </div>
         </header>
 
         <main class="content">
