@@ -98,7 +98,6 @@ if (isset($_POST['update'])) {
     exit;
 }
 
-
 if (isset($_POST['delete'])) {
     $id = $_POST['id'];
     $result = $conn->query("SELECT image_path FROM inventory WHERE id='$id'");
@@ -108,7 +107,7 @@ if (isset($_POST['delete'])) {
     }
     $conn->query("DELETE FROM inventory WHERE id='$id'");
     $conn->query("ALTER TABLE inventory AUTO_INCREMENT = 1");
-    header('Location: inventory.php');
+    header('Location: admin.php');
     exit;
 }
 
@@ -149,124 +148,153 @@ $chart_query = $conn->query("SELECT item_type, COUNT(*) as count FROM inventory 
 while ($row = $chart_query->fetch_assoc()) {
     $chart_data[] = [$row['item_type'], (int)$row['count']];
 }
-?>
 
+$item_types = ['Food', 'Beverage', 'Sanitary', 'Not Edible'];
+$search_value = $_GET['search_query'] ?? '';
+$type_value = $_GET['item_type'] ?? '';
+?>
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inventory Management</title>
-    <link rel="stylesheet" href="css/inventory.css">
+    <link rel="stylesheet" href="css/app.css">
     <script src="chart.min.js"></script>
 </head>
 <body>
-<div class="main-content">
-    <header>
-        <div class="header-container">
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-logo"><img src="uploads/kapoy.jpg" alt="Logo"></div>
+        <nav>
+            <a href="admin.php" class="active">Inventory</a>
+            <a href="archive.php">Archive</a>
+            <a href="log_history.php">User Log</a>
+        </nav>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
             <h1>Admin Dashboard</h1>
-            <nav>
-                <ul>
-                    <li><a href="logout.php"><button style="cursor:pointer;padding:8px 16px;border:none;background:#ff4d4d;color:white;border-radius:5px;">Logout</button></a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
+            <a href="logout.php" class="btn btn-danger btn-sm">Logout</a>
+        </header>
 
-    <div style="display: flex; align-items: center; margin: 20px 25px;">
-        <form method="GET" action="admin.php" style="display: flex; gap: 10px;">
-            <input type="text" name="search_query" placeholder="Search" style="padding: 6px;">
-            <select name="item_type" style="padding: 6px;">
-                <option value="">All Types</option>
-                <option value="Food">Food</option>
-                <option value="Beverage">Beverage</option>
-                <option value="Sanitary">Sanitary</option>
-                <option value="Not Edible">Not Edible</option>
-            </select>
-            <button type="submit" style="background-color: #4CAF50; color: white; padding: 6px 1px; width: 50px;">🔍</button>
-        </form>
+        <main class="content">
+            <div class="toolbar">
+                <form method="GET" action="admin.php" class="toolbar" style="margin-bottom: 0;">
+                    <input type="text" name="search_query" class="search-input" placeholder="Search items" value="<?= htmlspecialchars($search_value) ?>">
+                    <select name="item_type">
+                        <option value="">All Types</option>
+                        <?php foreach ($item_types as $type): ?>
+                            <option value="<?= $type ?>" <?= $type_value === $type ? 'selected' : '' ?>><?= $type ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <button type="submit" class="btn">Search</button>
+                </form>
+                <form method="POST" action="reports.php">
+                    <button type="submit" name="Export" class="btn btn-info">Export Data</button>
+                </form>
+            </div>
 
-        <form method="POST" action="reports.php" style="margin-left: 15px;">
-            <button type="submit" name="Export" style="background-color: #008CBA; color: white; padding: 6px 14px;">Export Data</button>
-        </form>
-    </div>
-
-    <div class="sidebar">
-        <h2><img src="uploads/kapoy.jpg" alt="Logo" style="width:100%; border-radius:50%;"></h2>
-        <ul>
-            <li><a href="admin.php">ㅤㅤㅤInventoryㅤㅤㅤ</a></li>
-            <li><a href="archive.php">ㅤㅤㅤArchiveㅤㅤㅤ</a></li>
-            <li><a href="log_history.php">ㅤㅤㅤUser Logㅤㅤㅤ</a></li>
-        </ul>
-    </div>
-
-    <main>
-        <div class="container">
-            <div class="form-pie-container">
-                <div class="form-container">
+            <div class="grid-2">
+                <section class="card">
+                    <h2>Add New Item</h2>
                     <form method="POST" action="" enctype="multipart/form-data">
-                        <h2>Add New Item</h2>
-                        <input type="text" name="item_name" placeholder="Item Name" required>
-                        <select name="item_type" required>
-                            <option value="" disabled selected>Item Type</option>
-                            <option value="Food">Food</option>
-                            <option value="Beverage">Beverage</option>
-                            <option value="Sanitary">Sanitary</option>
-                            <option value="Not Edible">Not Edible</option>
-                        </select>
-                        <input type="number" name="quantity" step="1" placeholder="Quantity" required>
-                        <input type="number" name="price" step="0.01" placeholder="Price (₱)" required>
-                        <input type="file" name="image" accept="image/*">
-                        <button type="submit" name="add">Add Item</button>
+                        <div class="field">
+                            <label for="item_name">Item name</label>
+                            <input type="text" name="item_name" id="item_name" required>
+                        </div>
+                        <div class="field">
+                            <label for="item_type">Item type</label>
+                            <select name="item_type" id="item_type" required>
+                                <option value="" disabled selected>Choose a type</option>
+                                <?php foreach ($item_types as $type): ?>
+                                    <option value="<?= $type ?>"><?= $type ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="quantity">Quantity</label>
+                            <input type="number" name="quantity" id="quantity" step="1" required>
+                        </div>
+                        <div class="field">
+                            <label for="price">Price (₱)</label>
+                            <input type="number" name="price" id="price" step="0.01" required>
+                        </div>
+                        <div class="field">
+                            <label for="image">Image</label>
+                            <input type="file" name="image" id="image" accept="image/*">
+                        </div>
+                        <button type="submit" name="add" class="btn btn-block">Add Item</button>
                     </form>
+                </section>
+
+                <section class="card">
+                    <h2>Items by type</h2>
+                    <div class="chart-wrap">
+                        <canvas id="piechart"></canvas>
+                    </div>
+                </section>
+            </div>
+
+            <?php if ($result->num_rows === 0): ?>
+                <p class="empty">No items found. Add your first item above.</p>
+            <?php else: ?>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Item Name</th>
+                                <th>Type</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Update</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php while ($row = $result->fetch_assoc()): ?>
+                                <tr>
+                                    <td>
+                                        <?php if (!empty($row['image_path'])): ?>
+                                            <img src="<?= $row['image_path'] ?>" alt="" class="thumb">
+                                        <?php else: ?>
+                                            <span class="no-image">No image</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td><?= htmlspecialchars($row['item_name']) ?></td>
+                                    <td><?= htmlspecialchars($row['item_type']) ?></td>
+                                    <td><?= $row['quantity'] ?></td>
+                                    <td>₱<?= number_format($row['price'], 2) ?></td>
+                                    <td>
+                                        <form method="POST" action="" class="row-form">
+                                            <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                                            <input type="number" name="quantity" step="1" placeholder="Qty" aria-label="New quantity">
+                                            <input type="number" name="price" step="0.01" placeholder="₱" aria-label="New price">
+                                            <button type="submit" name="update" class="btn btn-sm">Update</button>
+                                        </form>
+                                    </td>
+                                    <td>
+                                        <form method="POST" action="">
+                                            <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                                            <button type="submit" name="archive" class="btn btn-outline btn-sm">Archive</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php endwhile; ?>
+                        </tbody>
+                    </table>
                 </div>
+            <?php endif; ?>
+        </main>
 
-                <div class="piechart-container">
-                    <canvas id="piechart" width="400" height="400"></canvas>
-                </div>
-            </div>
-
-            <div class="inventory-container">
-    <?php while ($row = $result->fetch_assoc()): ?>
-        <div class="inventory-item">
-            <div class="inventory-image">
-                <?php if (!empty($row['image_path'])): ?>
-                    <img src="<?= $row['image_path'] ?>" alt="Product Image">
-                <?php else: ?>
-                    <p>No Image</p>
-                <?php endif; ?>
-            </div>
-            <div class="inventory-details">
-                <h3><?= $row['item_name'] ?></h3>
-                <p><strong>Type:</strong> <?= $row['item_type'] ?></p>
-                <p><strong>Quantity:</strong> <?= $row['quantity'] ?></p>
-                <p><strong>Price:</strong> ₱<?= number_format($row['price'], 2) ?></p>
-            </div>
-
-            <div class="inventory-actions">
-                <form method="POST" action="">
-                    <input type="hidden" name="id" value="<?= $row['id'] ?>">
-                    <input type="number" name="quantity" step="1" placeholder="Update Quantity">
-                    <input type="number" name="price" step="0.01" placeholder="Update Price (₱)">
-                    <button type="submit" name="update">Update</button>
-                </form>
-
-                <form method="POST" action="">
-                    <input type="hidden" name="id" value="<?= $row['id'] ?>">
-                    <button type="submit" name="archive">Archive</button>
-                </form>
-            </div>
-        </div>
-    <?php endwhile; ?>
+        <footer class="footer">
+            <p>&copy; 2026 Inventory Management. All rights reserved.</p>
+        </footer>
+    </div>
 </div>
-
-        </div>
-    </main>
-</div>
-
-<footer>
-    <p>&copy; 2024 Inventory Management. All rights reserved.</p>
-</footer>
 
 <script>
 document.addEventListener("DOMContentLoaded", function() {

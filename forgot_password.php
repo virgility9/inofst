@@ -26,7 +26,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     } elseif (isset($_POST["password"])) {
         // Step 2: Reset Password
         if (!isset($_SESSION['reset_username'])) {
-            header("Location: forgotpass.php"); // If session is lost, restart
+            header("Location: forgot_password.php"); // If session is lost, restart
             exit;
         }
 
@@ -51,133 +51,42 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Forgot Password</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/app.css">
 </head>
-<body>
-    <div class="container">
-        <h2>Forgot Password</h2>
+<body class="auth">
+    <div class="auth-card">
+        <h1>Forgot Password</h1>
 
-        <?php if ($error_message) echo "<p class='error-message'>$error_message</p>"; ?>
-        <?php if ($success_message) echo "<p class='success-message'>$success_message</p>"; ?>
+        <?php if ($error_message): ?>
+            <p class="banner banner-error"><?= $error_message ?></p>
+        <?php endif; ?>
+        <?php if ($success_message): ?>
+            <p class="banner banner-success"><?= $success_message ?></p>
+        <?php endif; ?>
 
         <?php if ($step == 1): ?>
-            <!-- Step 1: Ask for Username -->
             <form method="POST">
-                <input type="text" name="username" placeholder="Enter your username" required>
-                <button type="submit">Proceed</button>
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input type="text" name="username" id="username" placeholder="Enter your username" required>
+                </div>
+                <button type="submit" class="btn btn-block">Proceed</button>
             </form>
         <?php elseif ($step == 2): ?>
-            <!-- Step 2: Reset Password -->
             <form method="POST">
-                <input type="password" name="password" placeholder="Enter new password" required>
-                <button type="submit">Reset Password</button>
+                <div class="field">
+                    <label for="password">New password</label>
+                    <input type="password" name="password" id="password" placeholder="Enter new password" required>
+                </div>
+                <button type="submit" class="btn btn-block">Reset Password</button>
             </form>
         <?php endif; ?>
 
-        <p><a href="index.php">Back to Login</a></p>
+        <div class="auth-links">
+            <p><a href="index.php">Back to Login</a></p>
+        </div>
     </div>
-
-    <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-} 
-
-body {
-    font-family: Arial, sans-serif;
-    background-image: url(image.png);
-    background-size: cover;
-    background-position: center;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    background-color: #333;
-    margin: 0;
-}
-
-.container {
-    background-color: #fff;
-    padding: 30px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    border-radius: 8px;
-    width: 100%;
-    max-width: 400px;
-    text-align: center;
-}
-
-h2 {
-    margin-bottom: 20px;
-    color: #333;
-    font-size: 24px;
-}
-
-input[type="text"], input[type="password"] {
-    width: 100%;
-    padding: 12px;
-    margin: 10px 0;
-    border: 2px solid #ddd;
-    border-radius: 4px;
-    transition: border-color 0.3s ease;
-    font-size: 16px;
-}
-
-input[type="text"]:focus, input[type="password"]:focus {
-    border-color: #007BFF;
-    outline: none;
-}
-
-.error-message {
-    color: #ff4d4d;
-    background-color: #ffe6e6;
-    border: 1px solid #ff4d4d;
-    padding: 10px;
-    border-radius: 4px;
-    margin-top: 10px;
-    font-size: 16px;
-    text-align: center;
-    width: 100%;
-}
-
-button {
-    width: 100%;
-    padding: 12px;
-    background-color: #4CAF50;
-    color: #fff;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 16px;
-    transition: background-color 0.3s ease;
-}
-
-button:hover {
-    background-color: #f4f800;
-}
-
-p {
-    display: block;
-    margin-block-start: 1em;
-    margin-block-end: 1em;
-    margin-inline-start: 0px;
-    margin-inline-end: 0px;
-    unicode-bidi: isolate;
-    padding: 10px;
-}
-
-a {
-    color: #007BFF;
-    text-decoration: none;
-    transition: color 0.3s ease;
-}
-
-a:hover {
-    color: #0056b3;
-}
-
-</style>
-
 </body>
 </html>

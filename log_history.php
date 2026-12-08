@@ -17,7 +17,7 @@ if (isset($_POST['export'])) {
 
 if (isset($_POST['delete_logs'])) {
     $conn->query("DELETE FROM user_activity");
-    header("Location: users.php");
+    header("Location: log_history.php");
     exit;
 }
 ?>
@@ -26,83 +26,78 @@ if (isset($_POST['delete_logs'])) {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Activity Log</title>
-    <link rel="stylesheet" href="css/users.css">
-    <style>
-        .logout-row td {
-            color: red;
-            font-weight: bold;
-        }
-    </style>
+    <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<div class="main-wrapper">
-    <div class="sidebar">
-        <h2><img src="uploads/kapoy.jpg" alt="Logo" style="width:100%; border-radius:50%;"></h2>
-        <ul>
-            <li><a href="admin.php">ㅤㅤㅤInventoryㅤㅤㅤ</a></li>
-            <li><a href="archive.php">ㅤㅤㅤArchiveㅤㅤㅤ</a></li>
-            <li><a href="log_history.php">ㅤㅤㅤUser Logㅤㅤㅤ</a></li>
-        </ul>
-    </div>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-logo"><img src="uploads/kapoy.jpg" alt="Logo"></div>
+        <nav>
+            <a href="admin.php">Inventory</a>
+            <a href="archive.php">Archive</a>
+            <a href="log_history.php" class="active">User Log</a>
+        </nav>
+    </aside>
 
-    <div class="activity-container">
-        <h2>User Activity Logs</h2>
-        <form method="POST" onsubmit="return confirmDelete()">
-            <button class="export-btn" type="submit" name="export">Export to Excel</button>
-            <button class="delete-btn" type="submit" name="delete_logs">Delete All Logs</button>
-        </form>
-        <table class="activity-table">
-            <thead>
-                <tr>
-                    <th>Username</th>
-                    <th>Activity</th>
-                    <th>Date & Time</th>
-                </tr>
-            </thead>
-            <tbody>
-    <?php
-    $result = $conn->query("SELECT * FROM user_activity ORDER BY activity_time DESC");
-    if ($result->num_rows > 0) {
-        while ($row = $result->fetch_assoc()) {
-            $username = htmlspecialchars($row['username']);
-            $activity = htmlspecialchars($row['activity_type']);
-            $activity_time = htmlspecialchars($row['activity_time']);
+    <div class="main">
+        <header class="topbar">
+            <h1>User Activity Logs</h1>
+            <a href="logout.php" class="btn btn-danger btn-sm">Logout</a>
+        </header>
 
-            // Match the activity types exactly as they are stored in the database
-            $rowClass = '';
-            if ($activity === 'Logged In') {
-                $rowClass = 'login-row';
-            } elseif ($activity === 'Logged out') {
-                $rowClass = 'logout-row';
-            } elseif ($activity === 'Registered') {
-                $rowClass = 'registered-row';
-            }
+        <main class="content">
+            <div class="toolbar">
+                <form method="POST" onsubmit="return confirmDelete()" class="toolbar" style="margin-bottom: 0;">
+                    <button class="btn" type="submit" name="export">Export to Excel</button>
+                    <button class="btn btn-danger" type="submit" name="delete_logs">Delete All Logs</button>
+                </form>
+            </div>
 
-            // Format the date
-            $formattedDate = date('F j, Y g:i A', strtotime($activity_time));
+            <?php
+            $result = $conn->query("SELECT * FROM user_activity ORDER BY activity_time DESC");
+            ?>
+            <?php if ($result->num_rows === 0): ?>
+                <p class="empty">No activity records found.</p>
+            <?php else: ?>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Activity</th>
+                                <th>Date &amp; Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php while ($row = $result->fetch_assoc()):
+                                $username = htmlspecialchars($row['username']);
+                                $activity = htmlspecialchars($row['activity_type']);
+                                $activity_time = htmlspecialchars($row['activity_time']);
 
-            echo "<tr class='{$rowClass}'>
-        <td>{$username}</td>
-        <td>
-            <span style='color:" . 
-                ($activity === 'Logged In' ? 'green' : 
-                ($activity === 'Logged out' ? 'red' : 
-                ($activity === 'Registered' ? 'blue' : 'black'))) . 
-            "; font-weight: bold;'>
-                {$activity}
-            </span>
-        </td>
-        <td>{$formattedDate}</td>
-    </tr>";
-        }
-    } else {
-        echo "<tr><td colspan='3'>No activity records found</td></tr>";
-    }
-    ?>
-</tbody>
+                                $badgeClass = '';
+                                if ($activity === 'Logged In') {
+                                    $badgeClass = 'badge-login';
+                                } elseif ($activity === 'Logged out') {
+                                    $badgeClass = 'badge-logout';
+                                } elseif ($activity === 'Registered') {
+                                    $badgeClass = 'badge-registered';
+                                }
 
-        </table>
+                                $formattedDate = date('F j, Y g:i A', strtotime($activity_time));
+                            ?>
+                                <tr>
+                                    <td><?= $username ?></td>
+                                    <td><span class="badge <?= $badgeClass ?>"><?= $activity ?></span></td>
+                                    <td><?= $formattedDate ?></td>
+                                </tr>
+                            <?php endwhile; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </main>
     </div>
 </div>
 

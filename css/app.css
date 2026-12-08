@@ -1,0 +1,368 @@
+/* inofst shared styles — one stylesheet for every page.
+   Palette keeps the project's existing green (#4CAF50) as the
+   primary colour; everything else is neutral greys. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    --bg: #f4f7fa;
+    --surface: #ffffff;
+    --text: #1c1c1c;
+    --muted: #666666;
+    --border: #e2e5e9;
+    --border-strong: #cccccc;
+    --primary: #4caf50;
+    --primary-hover: #43a047;
+    --danger: #dc3545;
+    --danger-hover: #c82333;
+    --info: #007bff;
+    --info-hover: #0069d9;
+    --sidebar-bg: #222222;
+    --sidebar-hover: #333333;
+    --radius: 8px;
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+a { color: var(--info); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---------- Buttons ---------- */
+
+.btn {
+    display: inline-block;
+    padding: 10px 16px;
+    background-color: var(--primary);
+    color: #ffffff;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.btn:hover { background-color: var(--primary-hover); text-decoration: none; }
+
+.btn-sm { padding: 6px 12px; font-size: 14px; }
+.btn-block { width: 100%; }
+
+.btn-danger { background-color: var(--danger); }
+.btn-danger:hover { background-color: var(--danger-hover); }
+
+.btn-info { background-color: var(--info); }
+.btn-info:hover { background-color: var(--info-hover); }
+
+.btn-outline {
+    background-color: var(--surface);
+    color: var(--text);
+    border-color: var(--border-strong);
+}
+
+.btn-outline:hover { background-color: #f1f1f1; }
+
+/* ---------- Forms ---------- */
+
+.field { margin-bottom: 14px; }
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    font-size: 15px;
+    font-family: inherit;
+    background-color: var(--surface);
+}
+
+input:focus, select:focus {
+    border-color: var(--primary);
+    outline: 2px solid var(--primary);
+    outline-offset: 0;
+}
+
+.radio-row { display: flex; gap: 16px; margin: 6px 0 14px; }
+.radio-row label { display: inline; font-weight: 400; margin: 0; }
+.radio-row input { width: auto; }
+
+/* Password visibility toggle (eye image button) */
+.password-wrap { position: relative; }
+.password-wrap input { padding-right: 42px; }
+
+.password-toggle {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    padding: 4px;
+    cursor: pointer;
+}
+
+.password-toggle img { width: 20px; height: 20px; display: block; }
+
+/* ---------- Banners ---------- */
+
+.banner {
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin: 14px 0;
+    font-size: 14px;
+}
+
+.banner-error {
+    color: #b3261e;
+    background-color: #fdecea;
+    border: 1px solid #f5c6cb;
+}
+
+.banner-success {
+    color: #1e7e34;
+    background-color: #e6f4ea;
+    border: 1px solid #a3d9a5;
+}
+
+/* ---------- Auth pages (login / register / forgot password) ---------- */
+
+body.auth {
+    background: #333333 url("../bg/image.png") center / cover no-repeat;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 24px;
+}
+
+.auth-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    padding: 32px;
+    width: 100%;
+    max-width: 400px;
+}
+
+.auth-card h1 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.auth-card .auth-links { margin-top: 20px; text-align: center; color: var(--muted); }
+.auth-card .auth-links p { margin-top: 8px; }
+
+/* ---------- Dashboard layout ---------- */
+
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+    width: 248px;
+    flex-shrink: 0;
+    background: var(--sidebar-bg);
+    color: #eeeeee;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    padding: 20px 0;
+}
+
+.sidebar-logo { padding: 0 20px 20px; }
+.sidebar-logo img {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+}
+
+.sidebar nav a {
+    display: block;
+    padding: 10px 20px;
+    color: #dddddd;
+    font-size: 15px;
+}
+
+.sidebar nav a:hover { background: var(--sidebar-hover); text-decoration: none; }
+.sidebar nav a.active {
+    background: var(--sidebar-hover);
+    color: #ffffff;
+    border-left: 3px solid var(--primary);
+}
+
+.main { margin-left: 248px; flex: 1; min-width: 0; }
+
+.topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.topbar h1 { font-size: 20px; }
+
+.content { padding: 24px; }
+
+.footer {
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+    padding: 20px;
+}
+
+/* ---------- Cards and grids ---------- */
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    padding: 20px;
+}
+
+.card h2 { font-size: 18px; margin-bottom: 16px; }
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+    margin-bottom: 20px;
+}
+
+.chart-wrap { position: relative; height: 320px; }
+
+/* ---------- Toolbar (search + filter + export) ---------- */
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.toolbar input[type="text"], .toolbar select { width: auto; }
+.toolbar .search-input { width: 220px; }
+
+/* ---------- Tables ---------- */
+
+.table-wrap { overflow-x: auto; }
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.table th, .table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #eeeeee;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.table th {
+    background: #fafafa;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.table tr:last-child td { border-bottom: none; }
+.table tbody tr:hover td { background: #fafafa; }
+
+.table .thumb {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    display: block;
+}
+
+.table .no-image { color: var(--muted); font-size: 13px; }
+
+/* Inline update form inside a table row */
+.row-form { display: flex; gap: 8px; align-items: center; }
+.row-form input { width: 96px; padding: 6px 8px; }
+.row-form .btn { flex-shrink: 0; }
+
+.empty {
+    padding: 32px;
+    text-align: center;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+/* ---------- Activity badges (user log) ---------- */
+
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.badge-login { color: #1e7e34; background: #e6f4ea; }
+.badge-logout { color: #b3261e; background: #fdecea; }
+.badge-registered { color: #0b5ed7; background: #e7f1ff; }
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 900px) {
+    .grid-2 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 860px) {
+    .layout { flex-direction: column; }
+
+    .sidebar {
+        position: static;
+        width: 100%;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .sidebar-logo { padding: 0; }
+    .sidebar-logo img { width: 40px; height: 40px; }
+
+    .sidebar nav { display: flex; gap: 4px; flex-wrap: wrap; }
+    .sidebar nav a { padding: 8px 12px; border-radius: 6px; }
+    .sidebar nav a.active { border-left: none; }
+
+    .main { margin-left: 0; }
+    .content { padding: 16px; }
+    .topbar { padding: 12px 16px; }
+    .topbar h1 { font-size: 18px; }
+}

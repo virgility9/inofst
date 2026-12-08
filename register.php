@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $logStmt->execute();
                 $logStmt->close();
 
-                $success_message = "✅ Registration complete! You may now log in.";
+                $success_message = "Registration complete! You may now log in.";
             } else {
                 $error_message = "Error: " . $stmt->error;
             }
@@ -50,14 +50,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 }
 ?>
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="css/style2.css">
+    <link rel="stylesheet" href="css/app.css">
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <script>
         function generatePassword() {
@@ -70,55 +69,52 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
     </script>
 </head>
-<body>
-    <div class="register-form container">
-        <h2>Register</h2>
+<body class="auth">
+    <div class="auth-card">
+        <h1>Register</h1>
         <form method="POST">
-            <input type="text" name="username" placeholder="Username (must include @)" required>
-
-            <div class="password-container">
-                <input type="text" id="password" name="password" placeholder="Password" required>
-                <button type="button" onclick="generatePassword()">Generate</button>
+            <div class="field">
+                <label for="username">Username</label>
+                <input type="text" name="username" id="username" placeholder="you@example.com" required>
             </div>
 
-            <label>Gender:</label>
-            <div class="gender-options">
-                <input type="radio" name="gender" value="Male" required> Male
-                <input type="radio" name="gender" value="Female"> Female
-                <input type="radio" name="gender" value="Alugbati"> Alugbati
+            <div class="field">
+                <label for="password">Password</label>
+                <div class="password-wrap">
+                    <input type="text" id="password" name="password" placeholder="Password" required>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" style="margin-top: 8px;" onclick="generatePassword()">Generate</button>
             </div>
 
-            <input type="date" name="bday" required>
+            <div class="field">
+                <label>Gender</label>
+                <div class="radio-row">
+                    <label><input type="radio" name="gender" value="Male" required> Male</label>
+                    <label><input type="radio" name="gender" value="Female"> Female</label>
+                    <label><input type="radio" name="gender" value="Alugbati"> Alugbati</label>
+                </div>
+            </div>
 
-            <div class="g-recaptcha" data-sitekey="6LeDJgorAAAAAA672fCU97hwG8uheieYW6odDevr"></div>
+            <div class="field">
+                <label for="bday">Birthday</label>
+                <input type="date" name="bday" id="bday" required>
+            </div>
 
-            <button type="submit">Register</button>
+            <div class="field">
+                <div class="g-recaptcha" data-sitekey="6LeDJgorAAAAAA672fCU97hwG8uheieYW6odDevr"></div>
+            </div>
+
+            <button type="submit" class="btn btn-block">Register</button>
 
             <?php if ($success_message): ?>
-                <p class="success-message"><?= $success_message ?></p>
+                <p class="banner banner-success"><?= $success_message ?></p>
             <?php elseif ($error_message): ?>
-                <p class="error-message"><?= $error_message ?></p>
+                <p class="banner banner-error"><?= $error_message ?></p>
             <?php endif; ?>
-
         </form>
-        <?php if ($error_message): ?>
-            <p class="error-message"><?= $error_message ?></p>
-        <?php endif; ?>
-        <p>Already have an account? <a href="index.php">Log in here</a></p>
+        <div class="auth-links">
+            <p>Already have an account? <a href="index.php">Log in here</a></p>
+        </div>
     </div>
 </body>
-<style>
-body {
-    background-color: #333;
-    font-family: Arial, sans-serif;
-    background-image: url("bg/image.png");
-    background-size: cover;
-    background-position: center;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    margin: 0;
-}
-</style>
 </html>

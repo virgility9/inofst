@@ -22,7 +22,7 @@ if (isset($_POST['add'])) {
     $price = $_POST['price'];
 
     if ($quantity < 0 || $price < 0) {
-        echo "<script>alert('Quantity and Price cannot be negative.'); window.location='user_inventory.php';</script>";
+        echo "<script>alert('Quantity and Price cannot be negative.'); window.location='user.php';</script>";
         exit;
     }
 
@@ -35,18 +35,18 @@ if (isset($_POST['add'])) {
             if (move_uploaded_file($_FILES['image']['tmp_name'], $target_file)) {
                 $image_path = $target_file;
             } else {
-                echo "<script>alert('Error uploading image!'); window.location='user_inventory.php';</script>";
+                echo "<script>alert('Error uploading image!'); window.location='user.php';</script>";
                 exit;
             }
         } else {
-            echo "<script>alert('Only image files are allowed.'); window.location='user_inventory.php';</script>";
+            echo "<script>alert('Only image files are allowed.'); window.location='user.php';</script>";
             exit;
         }
     }
 
     $sql = "INSERT INTO inventory (item_name, item_type, quantity, price, image_path) VALUES ('$item_name', '$item_type', '$quantity', '$price', '$image_path')";
     $conn->query($sql);
-    header('Location: user_inventory.php');
+    header('Location: user.php');
     exit;
 }
 
@@ -67,99 +67,123 @@ if (!empty($where)) {
 }
 
 $result = $conn->query($sql);
+
+$item_types = ['Food', 'Beverage', 'Sanitary', 'Not Edible'];
+$search_value = $_GET['search'] ?? '';
+$type_value = $_GET['type'] ?? '';
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Inventory</title>
-    <link rel="stylesheet" href="css/inventory.css">
+    <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<div class="main-content">
-    <header>    
-        <div class="header-container">
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-logo"><img src="uploads/inv.png" alt="Logo"></div>
+        <nav>
+            <a href="user.php" class="active">Inventory</a>
+        </nav>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
             <h1>User Dashboard</h1>
-            <nav>
-                <ul>
-                    <li>
-                        <a href="logout.php">
-                            <button style="cursor: pointer; padding: 8px 16px; border: none; background-color: #ff4d4d; color: white; border-radius: 5px;">Logout</button>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
-        </div>
-    </header>
+            <a href="logout.php" class="btn btn-danger btn-sm">Logout</a>
+        </header>
 
-    <div style="display: flex; align-items: center; margin: 20px 25px;">
-        <form method="GET" action="user_inventory.php" style="display: flex; gap: 10px;">
-            <input type="text" name="search" placeholder="Search" style="padding: 6px;">
-            <select name="type" style="padding: 6px;">
-                <option value="">All Types</option>
-                <option value="Food">Food</option>
-                <option value="Beverage">Beverage</option>
-                <option value="Sanitary">Sanitary</option>
-                <option value="Not Edible">Not Edible</option>
-            </select>
-            <button type="submit" style="background-color: #4CAF50; color: white; padding: 6px 1px; width: 50px;">🔍</button>
-        </form>
-    </div>
-
-    <div class="sidebar">
-        <h2><img src="uploads/inv.png" alt="Logo" style="width:100%; border-radius:50%;"></h2>
-        <ul>
-            <li><a href="user.php">ㅤㅤInventoryㅤㅤ</a></li>
-        </ul>
-    </div>
-
-    <main>
-        <div class="container">
-            <div class="form-container">
-                <form method="POST" action="" enctype="multipart/form-data">
-                    <h2>Add New Item</h2>
-                    <input type="text" name="item_name" placeholder="Item Name" required>
-                    <select name="item_type" required>
-                        <option value="" disabled selected>Item Type</option>
-                        <option value="Food">Food</option>
-                        <option value="Beverage">Beverage</option>
-                        <option value="Sanitary">Sanitary</option>
-                        <option value="Not Edible">Not Edible</option>
+        <main class="content">
+            <div class="toolbar">
+                <form method="GET" action="user.php" class="toolbar" style="margin-bottom: 0;">
+                    <input type="text" name="search" class="search-input" placeholder="Search items" value="<?= htmlspecialchars($search_value) ?>">
+                    <select name="type">
+                        <option value="">All Types</option>
+                        <?php foreach ($item_types as $type): ?>
+                            <option value="<?= $type ?>" <?= $type_value === $type ? 'selected' : '' ?>><?= $type ?></option>
+                        <?php endforeach; ?>
                     </select>
-                    <input type="number" name="quantity" placeholder="Quantity" required>
-                    <input type="number" name="price" step="0.01" placeholder="Price (₱)" required>
-                    <input type="file" name="image" accept="image/*">
-                    <button type="submit" name="add">Add Item</button>
+                    <button type="submit" class="btn">Search</button>
                 </form>
             </div>
 
-            <div class="inventory-container">
-                <?php while ($row = $result->fetch_assoc()): ?>
-                    <div class="inventory-item">
-                        <div class="inventory-image">
-                            <?php if (!empty($row['image_path'])): ?>
-                                <img src="<?= $row['image_path'] ?>" alt="Product Image">
-                            <?php else: ?>
-                                <p>No Image</p>
-                            <?php endif; ?>
+            <div class="grid-2" style="grid-template-columns: 1fr;">
+                <section class="card">
+                    <h2>Add New Item</h2>
+                    <form method="POST" action="" enctype="multipart/form-data">
+                        <div class="field">
+                            <label for="item_name">Item name</label>
+                            <input type="text" name="item_name" id="item_name" required>
                         </div>
-                        <div class="inventory-details">
-                            <h3><?= $row['item_name'] ?></h3>
-                            <p><strong>Type:</strong> <?= $row['item_type'] ?></p>
-                            <p><strong>Quantity:</strong> <?= $row['quantity'] ?></p>
-                            <p><strong>Price:</strong> ₱<?= $row['price'] ?></p>
+                        <div class="field">
+                            <label for="item_type">Item type</label>
+                            <select name="item_type" id="item_type" required>
+                                <option value="" disabled selected>Choose a type</option>
+                                <?php foreach ($item_types as $type): ?>
+                                    <option value="<?= $type ?>"><?= $type ?></option>
+                                <?php endforeach; ?>
+                            </select>
                         </div>
-                        <!-- No edit/delete/archive for users -->
-                    </div>
-                <?php endwhile; ?>
+                        <div class="field">
+                            <label for="quantity">Quantity</label>
+                            <input type="number" name="quantity" id="quantity" placeholder="Quantity" required>
+                        </div>
+                        <div class="field">
+                            <label for="price">Price (₱)</label>
+                            <input type="number" name="price" id="price" step="0.01" placeholder="Price (₱)" required>
+                        </div>
+                        <div class="field">
+                            <label for="image">Image</label>
+                            <input type="file" name="image" id="image" accept="image/*">
+                        </div>
+                        <button type="submit" name="add" class="btn btn-block">Add Item</button>
+                    </form>
+                </section>
             </div>
-        </div>
-    </main>
-</div>
 
-<footer>
-    <p>&copy; 2024 Inventory Management. All rights reserved.</p>
-</footer>
+            <?php if ($result->num_rows === 0): ?>
+                <p class="empty">No items found. Add your first item above.</p>
+            <?php else: ?>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Item Name</th>
+                                <th>Type</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php while ($row = $result->fetch_assoc()): ?>
+                                <tr>
+                                    <td>
+                                        <?php if (!empty($row['image_path'])): ?>
+                                            <img src="<?= $row['image_path'] ?>" alt="" class="thumb">
+                                        <?php else: ?>
+                                            <span class="no-image">No image</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td><?= htmlspecialchars($row['item_name']) ?></td>
+                                    <td><?= htmlspecialchars($row['item_type']) ?></td>
+                                    <td><?= $row['quantity'] ?></td>
+                                    <td>₱<?= number_format($row['price'], 2) ?></td>
+                                </tr>
+                            <?php endwhile; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2026 Inventory Management. All rights reserved.</p>
+        </footer>
+    </div>
+</div>
 </body>
 </html>

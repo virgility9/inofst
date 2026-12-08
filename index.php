@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     // Check for the '@' symbol in the username
     if (strpos($username, '@') === false) {
-        $error_message = "Username must contain an '@' symbol.";    
+        $error_message = "Username must contain an '@' symbol.";
     } else {
         // Prepare and execute the SQL query to get user data
         $stmt = $conn->prepare("SELECT * FROM users WHERE username = ?");
@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         if ($result->num_rows > 0) {
             $user = $result->fetch_assoc();
-            
+
             // Verify the password
             if (password_verify($password, $user['password'])) {
                 // Store username and role in session
@@ -51,15 +51,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 }
 ?>
 
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Log In</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="css/style3.css">
+    <link rel="stylesheet" href="css/app.css">
     <script>
         function togglePassword() {
             const pw = document.getElementById("password");
@@ -69,38 +67,32 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
     </script>
 </head>
-<body>
-    <div class="login-form container">
-        <h2>Log In</h2>
+<body class="auth">
+    <div class="auth-card">
+        <h1>Log In</h1>
         <form method="POST">
-            <input type="text" name="username" placeholder="Username" required>
-            <div class="password-container">
-                <input type="password" name="password" id="password" placeholder="Password" required>
-                <img src="eye/eye2.png" id="eye-icon" onclick="togglePassword()" alt="eye">
+            <div class="field">
+                <label for="username">Username</label>
+                <input type="text" name="username" id="username" placeholder="you@example.com" required>
             </div>
-            <button type="submit">Log In</button>
+            <div class="field">
+                <label for="password">Password</label>
+                <div class="password-wrap">
+                    <input type="password" name="password" id="password" placeholder="Your password" required>
+                    <button type="button" class="password-toggle" onclick="togglePassword()" aria-label="Show password">
+                        <img src="eye/eye2.png" id="eye-icon" alt="">
+                    </button>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-block">Log In</button>
         </form>
         <?php if ($error_message): ?>
-            <p class="error-message"><?= $error_message ?></p>
+            <p class="banner banner-error"><?= $error_message ?></p>
         <?php endif; ?>
-        <p>Don't have an account? <a href="register.php">Register here</a></p>
-        <p>Password forgotten? <a href="forgot_password.php">Forgot Password</a></p>
+        <div class="auth-links">
+            <p>Don't have an account? <a href="register.php">Register here</a></p>
+            <p>Password forgotten? <a href="forgot_password.php">Forgot Password</a></p>
+        </div>
     </div>
 </body>
-<style>
-body {
-    background-color: #333;
-    font-family: Arial, sans-serif;
-    background-image: url("bg/image.png");
-    background-size: cover;
-    background-position: center;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    margin: 0;
-}
-</style>
 </html>
-
-

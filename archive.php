@@ -27,87 +27,80 @@ $result = $conn->query("SELECT * FROM archive WHERE status != 'deleted' ORDER BY
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Archived</title>
-    <link rel="stylesheet" href="css/archive.css">
+    <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<div class="main-content">
-    <!-- Header -->
-    <header>
-        <div class="header-container">
-            <h1>...................ㅤㅤㅤ  Archived Items</h1>
-            <nav>
-                <ul>
-                    <li>
-                        <a href="index.php">
-                        <button style="cursor: pointer; padding: 8px 16px; border: none; background-color: #ff4d4d; color: white; border-radius: 5px;">Logout</button>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
-        </div>
-    </header>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-logo"><img src="uploads/kapoy.jpg" alt="Logo"></div>
+        <nav>
+            <a href="admin.php">Inventory</a>
+            <a href="archive.php" class="active">Archive</a>
+            <a href="log_history.php">User Log</a>
+        </nav>
+    </aside>
 
-    <!-- Sidebar + Content -->
-    <div style="display: flex;">
-        <!-- Sidebar -->
-        <div class="sidebar">
-            <h2><img src="uploads/kapoy.jpg" alt="Logo" style="width:100%; border-radius:50%;"></h2>
-            <ul>
-                <li><a href="admin.php">ㅤㅤㅤInventoryㅤㅤㅤ</a></li>
-                <li><a href="archive.php">ㅤㅤㅤArchiveㅤㅤㅤ</a></li>
-                <li><a href="log_history.php">ㅤㅤㅤUser Logㅤㅤㅤ</a></li>
-            </ul>
-        </div>
+    <div class="main">
+        <header class="topbar">
+            <h1>Archived Items</h1>
+            <a href="logout.php" class="btn btn-danger btn-sm">Logout</a>
+        </header>
 
-        <!-- Archive Table UI -->
-        <main style="flex: 1; padding: 25px;">
-            <table class="archive-table">
-                <thead>
-                    <tr>
-                        <th>Image</th>
-                        <th>Item Name</th>
-                        <th>Type</th>
-                        <th>Quantity</th>
-                        <th>Price</th>
-                        <th>Archived At</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php while ($row = $result->fetch_assoc()): ?>
-                    <tr>
-                        <td>
-                            <?php if (!empty($row['image_path'])): ?>
-                                <img src="<?= $row['image_path'] ?>" alt="Item Image" style="width: 80px; height: 80px; object-fit: cover; border-radius: 5px;">
-                            <?php else: ?>
-                                No Image
-                            <?php endif; ?>
-                        </td>
-                        <td><?= $row['item_name'] ?></td>
-                        <td><?= $row['item_type'] ?></td>
-                        <td><?= $row['quantity'] ?></td>
-                        <td>₱<?= number_format($row['price'], 2) ?></td>
-                        <td>
-                            <?php
-                            $date = date_create($row['archived_at']);
-                            echo date_format($date, 'F j, Y'); 
-                            ?>
-                        </td>   
-                        <td>
-                            <form method="POST" action="" style="display:inline-block;">
-                                <input type="hidden" name="id" value="<?= $row['id'] ?>">
-                                <button type="submit" name="restore" style="background-color: #007bff;">Restore</button>
-                            </form>
-                            <form method="POST" action="" style="display:inline-block;">
-                                <input type="hidden" name="id" value="<?= $row['id'] ?>">
-                                <button type="submit" name="delete" style="background-color: #dc3545;">Delete</button>
-                            </form>
-                        </td>
-                    </tr>
-                    <?php endwhile; ?>
-                </tbody>
-            </table>
+        <main class="content">
+            <?php if ($result->num_rows === 0): ?>
+                <p class="empty">No archived items.</p>
+            <?php else: ?>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Item Name</th>
+                                <th>Type</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Archived At</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php while ($row = $result->fetch_assoc()): ?>
+                                <tr>
+                                    <td>
+                                        <?php if (!empty($row['image_path'])): ?>
+                                            <img src="<?= $row['image_path'] ?>" alt="" class="thumb">
+                                        <?php else: ?>
+                                            <span class="no-image">No image</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td><?= htmlspecialchars($row['item_name']) ?></td>
+                                    <td><?= htmlspecialchars($row['item_type']) ?></td>
+                                    <td><?= $row['quantity'] ?></td>
+                                    <td>₱<?= number_format($row['price'], 2) ?></td>
+                                    <td>
+                                        <?php
+                                        $date = date_create($row['archived_at']);
+                                        echo date_format($date, 'F j, Y');
+                                        ?>
+                                    </td>
+                                    <td>
+                                        <form method="POST" action="" style="display: inline-block;">
+                                            <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                                            <button type="submit" name="restore" class="btn btn-info btn-sm">Restore</button>
+                                        </form>
+                                        <form method="POST" action="" style="display: inline-block;">
+                                            <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                                            <button type="submit" name="delete" class="btn btn-danger btn-sm">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php endwhile; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
         </main>
     </div>
 </div>
